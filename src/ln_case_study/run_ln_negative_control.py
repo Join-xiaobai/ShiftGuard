@@ -58,22 +58,16 @@ CANDIDATES = ["TPCA-1", "IKK Inhibitor VII", "Tacalcitol", "PRT-062607", "Dasati
 Z90 = 1.6448536269514722
 
 
-def load_op3_baseline_expr(op3_meta: pd.DataFrame, cell_name: str) -> np.ndarray:
+def load_op3_baseline_expr(op3_meta: pd.DataFrame, cell_name: str) -> tuple[np.ndarray, str]:
     """Compute unperturbed DMSO baseline mean expression per gene in held-out OP3 cell type."""
-    ctrl_path = PROC_OP3 / "op3_ctrl_expr.npy"
-    if ctrl_path.exists():
-        ctrl = np.load(ctrl_path)
-        mask = (op3_meta["cell_type_orig"] == cell_name).to_numpy()
-        if len(ctrl) == len(op3_meta):
-            return np.asarray(ctrl[mask].mean(axis=0), dtype=np.float64)
-    for cand_fn in ["op3_x_ctrl.npy", "op3_ctrl_mean.npy", "op3_y_true.npy"]:
-        p = PROC_OP3 / cand_fn
-        if p.exists():
-            arr = np.load(p)
+    for cand_fn in ["op3_donor_ctrl.npy", "op3_ctrl_expr.npy", "op3_x_ctrl.npy", "op3_ctrl_mean.npy"]:
+        ctrl_path = PROC_OP3 / cand_fn
+        if ctrl_path.exists():
+            ctrl = np.load(ctrl_path)
             mask = (op3_meta["cell_type_orig"] == cell_name).to_numpy()
-            if arr.ndim == 2 and len(arr) == len(op3_meta):
-                return np.asarray(np.abs(arr[mask]).mean(axis=0), dtype=np.float64)
-    return np.zeros(0, dtype=np.float64)
+            if ctrl.ndim == 2 and len(ctrl) == len(op3_meta):
+                return np.asarray(ctrl[mask].mean(axis=0), dtype=np.float64), cand_fn
+    return np.zeros(0, dtype=np.float64), "fallback_abs_y_true"
 
 
 def score_lcb90_matrix(
@@ -285,16 +279,18 @@ def main(n_draws: int = 1000, seed_rng: int = 2026) -> None:
         acc_mask = global_u <= q70
         acc_drugs = [d for d, keep in zip(drugs_sorted, acc_mask) if keep]
 
-        expr_vec = load_op3_baseline_expr(op3_meta, cell_name)
+        expr_vec, expr_src = load_op3_baseline_expr(op3_meta, cell_name)
         if len(expr_vec) != yp_c.shape[1]:
             # Fallback to empirical perturbation expression activity if DMSO baseline matrix is absent
             expr_vec = np.mean(np.abs(yt_c), axis=0)
+            expr_src = "fallback_abs_y_true"
 
         lineage_state[lin_lbl] = {
             "acc_drugs": acc_drugs,
             "pred_mu": pred_mu[acc_mask],
             "pred_std": pred_std[acc_mask],
             "expr_vec": expr_vec,
+            "expr_src": expr_src,
             "w_real": w_comp_map[lin_lbl],
             "w_spatial": w_sp_mye if lin_lbl == "Myeloid" else w_sp_b,
         }
@@ -326,6 +322,7 @@ def main(n_draws: int = 1000, seed_rng: int = 2026) -> None:
         lin_out: dict[str, Any] = {
             "n_accepted_drugs": len(st["acc_drugs"]),
             "n_active_ln_genes": int(np.sum(np.abs(w_real) > 0)),
+            "expr_baseline_source": st["expr_src"],
         }
         for nc_name, w_mat in [
             ("nc1_expr_matched_random", w_nc1),

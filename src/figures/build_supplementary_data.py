@@ -94,6 +94,7 @@ def main() -> None:
     pat_boot = json.loads((AUD / "route_a_upgrade/a2_patient_bootstrap_ranking.json").read_text())
     conf_recal = json.loads((AUD / "route_a_upgrade/a3_pilot_conformal_recalibration.json").read_text())
     pat_de = json.loads((AUD / "route_a_upgrade/a4_patient_level_de_full.json").read_text())
+    neg_ctrl = json.loads((AUD / "route_a_upgrade/a5_ln_negative_control.json").read_text())
 
     # ---- Table S2: Unit diagnostics rows ----
     ud = uni["unit_diagnostics"]
@@ -362,6 +363,40 @@ def main() -> None:
             f"\\texttt{{{dt}}} & {axis_txt} \\\\"
         )
     s10_pat_body = "\n".join(s10_pat_rows)
+
+    # ---- Table S11: Computational Negative-Control & Specificity Audit (B=1,000 + ANCA Comparator) ----
+    nc_m = neg_ctrl["lineages"]["Myeloid"]
+    nc_b = neg_ctrl["lineages"]["B_cells"]
+    nc_dl = neg_ctrl["dual_lineage_consensus"]
+    nc_ref_m = nc_m["nc1_expr_matched_random"]["joint_5cand"]
+    nc_ref_b = nc_b["nc1_expr_matched_random"]["joint_5cand"]
+    nc_ref_dl = nc_dl["nc1_expr_matched_random"]
+    s11_nc_rows = [
+        (
+            f"\\textbf{{Real Dual-Cohort LN (709 genes)}} & "
+            f"\\textbf{{{nc_ref_m['real_mean_rank']:.1f}}} & \\textbf{{{nc_ref_m['real_top10_count']}/5}} & "
+            f"\\textbf{{{nc_ref_b['real_mean_rank']:.1f}}} & \\textbf{{{nc_ref_b['real_top10_count']}/5}} & "
+            f"\\textbf{{{nc_ref_dl['real_dual_lineage_rho']:.3f}}} & \\textbf{{{nc_ref_dl['real_5cand_dual_top10']}/5}} \\\\"
+        ),
+        "\\midrule",
+    ]
+    for nc_key, nc_lbl in [
+        ("nc1_expr_matched_random", "NC-1: Expr.-Matched Random (DMSO deciles)"),
+        ("nc2a_gene_perm_universe", "NC-2a: Gene-Label Perm.\\ (All 2,416 OP3 genes)"),
+        ("nc2b_gene_perm_panel", "NC-2b: Gene-Label Perm.\\ (709 active LN panel)"),
+    ]:
+        jm = nc_m[nc_key]["joint_5cand"]
+        jb = nc_b[nc_key]["joint_5cand"]
+        jd = nc_dl[nc_key]
+        s11_nc_rows.append(
+            f"{nc_lbl} & {jm['null_mean_rank_median']:.1f} ($p={jm['emp_p_joint_mean_rank']:.3f}$) & "
+            f"{jm['null_top10_count_mean']:.2f} ($p={jm['emp_p_joint_top10']:.3f}$) & "
+            f"{jb['null_mean_rank_median']:.1f} ($p={jb['emp_p_joint_mean_rank']:.3f}$) & "
+            f"{jb['null_top10_count_mean']:.2f} ($p={jb['emp_p_joint_top10']:.3f}$) & "
+            f"{jd['null_dual_lineage_rho_mean']:.3f} ($p={jd['emp_p_dual_rho']:.3f}$) & "
+            f"{jd['null_5cand_dual_top10_mean']:.3f} [0.0\\%] ($p={jd['emp_p_5cand_dual_top10']:.3f}$) \\\\"
+        )
+    s11_nc_body = "\n".join(s11_nc_rows)
 
     # Unified audit counts
     c_dd = uni["core_300"]["summary_dedup"]
@@ -650,11 +685,11 @@ Compound & Group & ChEMBL / DrugBank ID & Independent MoA (Primary Target) & MAP
 \end{{table}}
 
 \FloatBarrier
-\section{{Few-Shot Pilot-Perturbation Conformal Recalibration and 25-Patient SLE-vs-Control Bootstrap Ranking Stability}}
+\section{{Few-Shot Conformal Recalibration, 25-Patient Stability, and Computational Negative Controls}}
 \label{{sec:s9}}
 \paragraph{{Simulated-deployment few-shot pilot-perturbation conformal recalibration (theoretical guarantee vs.\ empirical coverage):}} Whereas primary \textsc{{ShiftGuard}} operates strictly zero-shot ($m=0$, zero target perturbations), we also evaluate a \emph{{simulated-deployment}} few-shot recalibration regime in which $m\in\{{5,10,20,40\}}$ held-out reference compounds are profiled in the target cell context. Critically, all calibration ground-truth residuals here come from held-out OP3 primary Myeloid/B-cell (or SciPlex3 cancer cell-line) perturbation responses projected onto frozen LN signatures---this is simulated deployment rather than pilot drug calibration conducted in human LN kidney biopsies. Because unperturbed DMSO controls carry zero perturbation ($\boldsymbol{{\Delta}}\equiv \mathbf{{0}}$), conformal residuals require labeled pilot perturbations rather than controls alone. Strictly post-hoc on frozen \textsc{{ShiftGuard}} predictions across compound-disjoint splits ($R=200$ draws for LN pathways; $R=30$ draws $\times$ 3 seeds for gene-level OOD), we compute the exact finite-sample split-conformal order statistic $\hat{{q}}_{{0.90}}^{{(m)}}=r_{{(k)}}$ at $k=\min(n_{{\text{{cal}}}},\lceil(n_{{\text{{cal}}}}+1)(1-\alpha)\rceil)$ over sorted nonconformity scores $\{{|S_i-\hat{{S}}_i|/\hat{{\sigma}}_i\}}_{{i\in\mathcal{{C}}_m}}$, and evaluate $[\hat{{S}}_j\pm\hat{{q}}_{{0.90}}^{{(m)}}\hat{{\sigma}}_j]$ and rescaled Gaussian CRPS ($\tilde{{\sigma}}_j=(\hat{{q}}_{{0.90}}^{{(m)}}/z_{{0.90}})\hat{{\sigma}}_j$) on strictly disjoint held-out compounds $\mathcal{{T}}_m$ (Fig.~\ref{{fig:s2}}A--B, Table~\ref{{tab:s9}}). Three theoretical distinctions govern interpretation: (i)~at $m=5$ pilot compounds, the 90\% split-conformal rank is $k=\lceil 6\times 0.9\rceil=6>5$, so truncating at the maximum order statistic $r_{{(5)}}$ provides a distribution-free compound-level lower bound of only $5/6=83.3\%$ (not 90\%); hence $m=5$ rows in Table~\ref{{tab:s9}} are explicitly flagged as \emph{{exploratory}} empirical results; (ii)~at $m\in\{{10,20,40\}}$ ($m\ge\lceil 1/\alpha\rceil-1=9$), compound-level calibration satisfies finite-sample 90\% coverage requirements under exchangeability (\texttt{{unseen\_cell}}); and (iii)~under \texttt{{double\_ood}} novel-scaffold shifts, strict exchangeability does not hold, so reported \texttt{{double\_ood}} PICP-90 values represent \emph{{empirical coverage}} rather than distribution-free guarantees. Empirically, across all 14 LN pathway evaluations, $m=10$--$40$ pilot compounds close the residual zero-shot under-coverage gap to $0.900$--$0.904$ (vs.\ $0.688$ at $m=0$; exploratory $m=5$: $0.905$) while cutting All-14 $\text{{IS}}_{{90}}$ by $17.1\%$--$21.4\%$ ($2.008\to 1.665/1.593/1.578$) and improving CRPS ($0.1814\to 0.1795/0.1761/0.1759$); strictly compound-level recalibration at $m\in\{{10,20,40\}}$ confirms $\text{{PICP-90}}: 0.778\to 0.917/0.907/0.902$ ($\text{{IS}}_{{90}}: 1.561\to 1.450/1.390$ at $m=20/40$). Low-rank covariance dominates zero-shot ($m=0$: $\text{{IS}}_{{90}}$ $2.008$ vs.\ $2.563$) and small-pilot regimes ($m\le 20$: $\hat{{q}}=3.35$ vs.\ $5.07$, $\text{{IS}}_{{90}}$ $1.593$ vs.\ $1.605$), whereas at $m=40$ a per-pathway scalar largely absorbs the diagonal ratio ($1.578$ vs.\ $1.571$). At the gene level, $m=10$ closes \texttt{{SciPlex3 unseen\_cell}} ($\text{{PICP-90}}: 0.802\to 0.900\pm 0.009$, $\text{{IS}}_{{90}}: 0.580\to 0.564$) and tightens \texttt{{OP3 unseen\_cell}} ($\text{{MPIW-90}}$ $-20.8\%$, $\text{{PICP-90}}: 0.925\to 0.901$), whereas non-exchangeable \texttt{{OP3 double\_ood}} incurs a modest sharpness trade-off ($\text{{IS}}_{{90}}$ $0.505\to 0.516$).
 
-\paragraph{{25-patient SLE-vs-Control bootstrap stability, mechanistic overlap, and four-layer interpretation boundary:}} To test whether Table~2 LN candidate rankings depend on patient cohort composition, we performed $B=1,000$ stratified patient-level bootstrap resamples of the 25~SLE and Control unique patients in GSE294965 (19~SLE + 6~Control with replacement from the 63-patient atlas, keeping biopsies per patient intact), recomputing spatial DE signatures and frozen \textsc{{ShiftGuard}} Tier~1/2 $\text{{LCB}}_{{90}}$ rankings in every replicate (Fig.~\ref{{fig:s2}}C, Table~\ref{{tab:s10}}). Rankings were highly stable (dual-cohort Spearman $\rho=0.9973$ [95\% CI $0.9908$--$0.9994$] in Myeloid and $0.9961$ [$0.9850$--$0.9993$] in B cells; spatial-only $\rho=0.9867$ [$0.9513$--$0.9970$] and $0.9682$ [$0.8487$--$0.9946$]), with \textit{{TPCA-1}} \#1 in $100.0\%$ of resamples ($[1,1]$), $90.9\%$--$100\%$ Top-10 inclusion across all five candidates, $100\%$ pre-hoc tier invariance, and $3/4/5/5$ (Myeloid) and $4/4/5/5$ (B cells) retained across $50\%/60\%/70\%/80\%$ coverage thresholds. Crucially, Table~\ref{{tab:s10}} separates direct pharmacological targets from downstream LN transcriptional associations and explicitly documents \emph{{mechanistic overlap}}: the five prioritized compounds do \emph{{not}} represent five independent pathways, instead converging onto three overlapping immune-signaling axes---Axis~1 (IKK/NF-$\kappa$B--JAK2: \textit{{TPCA-1}} and \textit{{IKK Inhibitor VII}} share direct target \texttt{{IKBKB}}), Axis~2 (BCR/Fc$\gamma$R proximal kinases: \textit{{PRT-062607}} [\texttt{{SYK}}] and \textit{{Dasatinib}} [\texttt{{SRC/ABL}}]), and Axis~3 (VDR nuclear receptor: \textit{{Tacalcitol}}, indirect IFN/\textit{{STAT1}} attenuation). Finally, our LN interpretation strictly separates four evidentiary layers: (1)~disease-associated gene expression (GSE294965 spatial atlas, GSE200306 serial clinical biopsies, and 63-patient Welch/MWU DE converging on \textit{{STAT1}}), (2)~model-predicted perturbation direction and primary-immune proxy-Oracle verification in OP3 Myeloid/B cells, (3)~ChEMBL/DrugBank-verified direct drug targets and pathway overlap, and (4)~in-vivo therapeutic efficacy in human LN, which \emph{{cannot}} be established from these datasets and requires dedicated experimental validation.
+\paragraph{{25-patient SLE-vs-Control bootstrap stability, mechanistic overlap, and four-layer interpretation boundary:}} To test whether Table~2 LN candidate rankings depend on patient cohort composition, we performed $B=1,000$ stratified patient-level bootstrap resamples of the 25~SLE and Control unique patients in GSE294965 (19~SLE + 6~Control with replacement from the 63-patient atlas, keeping biopsies per patient intact), recomputing spatial DE signatures and frozen \textsc{{ShiftGuard}} Tier~1/2 $\text{{LCB}}_{{90}}$ rankings in every replicate (Fig.~\ref{{fig:s2}}C, Table~\ref{{tab:s10}}). Rankings were highly stable (dual-cohort Spearman $\rho=0.9973$ [95\% CI $0.9908$--$0.9994$] in Myeloid and $0.9961$ [$0.9850$--$0.9993$] in B cells; spatial-only $\rho=0.9867$ [$0.9513$--$0.9970$] and $0.9682$ [$0.8487$--$0.9946$]), with \textit{{TPCA-1}} \#1 in $100.0\%$ of resamples ($[1,1]$), $90.9\%$--$100\%$ Top-10 inclusion across all five candidates, $100\%$ pre-hoc tier invariance, and $3/4/5/5$ (Myeloid) and $4/4/5/5$ (B cells) retained across $50\%/60\%/70\%/80\%$ coverage thresholds. Crucially, Table~\ref{{tab:s10}} separates direct pharmacological targets from downstream LN transcriptional associations and explicitly documents \emph{{mechanistic overlap}}: the five prioritized compounds do \emph{{not}} represent five independent pathways, instead converging onto three overlapping immune-signaling axes---Axis~1 (IKK/NF-$\kappa$B--JAK2: \textit{{TPCA-1}} and \textit{{IKK Inhibitor VII}} share direct target \texttt{{IKBKB}}), Axis~2 (BCR/Fc$\gamma$R proximal kinases: \textit{{PRT-062607}} [\texttt{{SYK}}] and \textit{{Dasatinib}} [\texttt{{SRC/ABL}}]), and Axis~3 (VDR nuclear receptor: \textit{{Tacalcitol}}, indirect IFN/\textit{{STAT1}} attenuation). Finally, our LN interpretation strictly separates four evidentiary layers: (1)~disease-associated gene expression (GSE294965 spatial atlas, GSE200306 serial clinical biopsies, and 63-patient Welch/MWU DE converging on \textit{{STAT1}}), (2)~model-predicted perturbation direction and primary-immune proxy-Oracle verification in OP3 Myeloid/B cells, (3)~ChEMBL/DrugBank-verified direct drug targets and pathway overlap, and (4)~in-vivo therapeutic efficacy in human LN, which \emph{{cannot}} be established from these datasets and requires dedicated experimental validation. To test whether the five candidates reflect generic high-amplitude or inflammation-panel artifacts rather than LN-signature specificity, we ran $B=1,000$ computational negative controls on frozen Tier~1/2 predictions (Table~\ref{{tab:s11}}): expression-decile-matched random gene sets from unperturbed OP3 DMSO baselines (\texttt{{op3\_donor\_ctrl.npy}}), genome-wide gene-label permutations (2,416 genes), and active-panel permutations (709 genes). Across all three nulls, zero of 1,000 random draws reproduced 5/5 dual-lineage Top-10 enrichment ($p=0.001$; null mean $0.050$--$0.074$), dual-lineage concordance collapsed ($\rho=0.297$--$0.368$ vs.\ real $0.880$, $p=0.001$), and every candidate achieved empirical $\text{{LCB}}_{{90}}$ $p\le 0.002$ (null median ranks \#41--\#84). Relative to ANCA glomerulonephritis spatial myeloid signatures (NC-3), broad myeloid inflammation yielded high overall concordance ($\rho=0.934$), yet all five candidates still ranked higher on SLE than ANCA (\textit{{TPCA-1}} \#6 vs.\ \#18, \textit{{Tacalcitol}} \#2 vs.\ \#8, \textit{{IKK-VII}} \#3 vs.\ \#5, \textit{{Dasatinib}} \#8 vs.\ \#14, \textit{{PRT-062607}} \#23 vs.\ \#30).
 
 \begin{{figure}}[!htbp]
 \centering
@@ -686,7 +721,7 @@ Regime / Propagation & Pilot $m$ & PICP-90 (Mean$\pm$SD) & MPIW-90 & $\text{{IS}
 \centering
 \caption{{25-patient SLE-vs-Control stratified bootstrap ($B=1,000$; 19~SLE + 6~Control unique patients from GSE294965) Tier~1/2 candidate ranking stability with pre-hoc tier invariance, direct pharmacological target, and mechanistic overlap across three convergent immune axes (not five independent pathways; hypothesis generation only, not clinical efficacy proof).}}
 \label{{tab:s10}}
-\renewcommand{{\arraystretch}}{{1.02}}
+\renewcommand{{\arraystretch}}{{0.98}}
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lccccclll}}
 \toprule
@@ -698,11 +733,27 @@ Candidate & Tier M/B (Inv.) & Mye Med [95\% CI] & Mye Top-5 / 10 & B Med [95\% C
 }}
 \end{{table}}
 
+\begin{{table}}[!htbp]
+\centering
+\caption{{Computational negative-control specificity audit ($B=1,000$ draws) on frozen \textsc{{ShiftGuard}} Tier~1/2 LN prioritization (Myeloid $n=98$, B cells $n=97$, shared $n=95$; 709 active dual-cohort LN genes). NC-1 matches gene count and OP3 unperturbed DMSO expression deciles (\texttt{{op3\_donor\_ctrl.npy}}); NC-2a/2b permute signed LN weights across all 2,416 OP3 genes or strictly within the 709-gene panel. Across all 3 nulls and both lineages, per-candidate empirical $\text{{LCB}}_{{90}}$ $p\le 0.002$ (null median ranks \#41--\#84). NC-3 (myeloid spatial SLE vs.\ ANCA nephritis) shows shared autoimmune inflammation ($\rho=0.934$) with consistently stronger SLE enrichment across all 5 candidates (\textit{{TPCA-1}} \#6 vs.\ \#18; \textit{{Tacalcitol}} \#2 vs.\ \#8; \textit{{IKK-VII}} \#3 vs.\ \#5; \textit{{Dasatinib}} \#8 vs.\ \#14; \textit{{PRT-062607}} \#23 vs.\ \#30).}}
+\label{{tab:s11}}
+\renewcommand{{\arraystretch}}{{0.96}}
+\resizebox{{\textwidth}}{{!}}{{%
+\begin{{tabular}}{{lcccccc}}
+\toprule
+Control Regime ($B=1,000$) & Mye Mean Rank (Null Med) & Mye Top-10 ($p$) & B Mean Rank (Null Med) & B Top-10 ($p$) & Dual-Lin.\ $\rho$ ($p$) & Dual 5-Cand Top-10 ($p$) \\
+\midrule
+{s11_nc_body}
+\bottomrule
+\end{{tabular}}%
+}}
+\end{{table}}
+
 \FloatBarrier
 \clearpage
 \section{{Complete Unified Statistical Audit Indices (300 Core + 180 Official SOTA)}}
 \label{{sec:s10}}
-Tables~\ref{{tab:s11}} and~\ref{{tab:s12}} provide the complete, self-contained index of all 300 core-baseline comparisons and all 180 official-SOTA comparisons over the unified five primary metrics (\texttt{{RMSE}}, \texttt{{AURC}}, \texttt{{R@70\%}}, \texttt{{IS90}}, \texttt{{CRPS}}), reporting deduplicated condition differences ($\Delta = \text{{ShiftGuard}} - \text{{Baseline}}$, negative favors ShiftGuard), 95\% bootstrap CIs ($B=25,000$), global BH-FDR $q$, global Holm $p$, BH/Holm outcomes, compound-clustered global BH-FDR $q$, and exact two-sided paired Wilcoxon $p$ for point-wise metrics.
+Tables~\ref{{tab:s12}} and~\ref{{tab:s13}} provide the complete, self-contained index of all 300 core-baseline comparisons and all 180 official-SOTA comparisons over the unified five primary metrics (\texttt{{RMSE}}, \texttt{{AURC}}, \texttt{{R@70\%}}, \texttt{{IS90}}, \texttt{{CRPS}}), reporting deduplicated condition differences ($\Delta = \text{{ShiftGuard}} - \text{{Baseline}}$, negative favors ShiftGuard), 95\% bootstrap CIs ($B=25,000$), global BH-FDR $q$, global Holm $p$, BH/Holm outcomes, compound-clustered global BH-FDR $q$, and exact two-sided paired Wilcoxon $p$ for point-wise metrics.
 
 \begingroup
 \fontsize{{6.2pt}}{{7.2pt}}\selectfont
@@ -710,7 +761,7 @@ Tables~\ref{{tab:s11}} and~\ref{{tab:s12}} provide the complete, self-contained 
 \renewcommand{{\arraystretch}}{{0.90}}
 \begin{{longtable}}{{rllllrrrrccc}}
 \caption{{Complete index of all 300 unified five-metric core-baseline comparisons (10 competitors $\times$ 6 splits $\times$ 5 metrics; $B=25,000$).}}
-\label{{tab:s11}}\\
+\label{{tab:s12}}\\
 \toprule
 \# & DS & Split & Baseline & Metric & $\Delta$ & 95\% CI & $q_{{\text{{BH}}}}$ & $p_{{\text{{Holm}}}}$ & BH/Holm & Clust.\ $q_{{\text{{BH}}}}$ & $p_{{\text{{Wilcox}}}}$ \\
 \midrule
@@ -727,7 +778,7 @@ Tables~\ref{{tab:s11}} and~\ref{{tab:s12}} provide the complete, self-contained 
 \clearpage
 \begin{{longtable}}{{rllllrrrrccc}}
 \caption{{Complete index of all 180 unified five-metric official-SOTA comparisons (6 verbatim official SOTA repositories $\times$ 6 splits $\times$ 5 metrics; $B=25,000$).}}
-\label{{tab:s12}}\\
+\label{{tab:s13}}\\
 \toprule
 \# & DS & Split & Official SOTA & Metric & $\Delta$ & 95\% CI & $q_{{\text{{BH}}}}$ & $p_{{\text{{Holm}}}}$ & BH/Holm & Clust.\ $q_{{\text{{BH}}}}$ & $p_{{\text{{Wilcox}}}}$ \\
 \midrule
