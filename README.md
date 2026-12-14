@@ -52,10 +52,11 @@ python src/shiftguard/run_route_a_final.py --dataset sciplex3
 # 3. Run unified 5-metric B=25,000 deduplicated & compound-clustered statistical audit
 python src/shiftguard/run_unified_p0_audit.py --n-boot 25000
 
-# 4. Run non-circular LN proxy-Oracle, low-rank covariance & SLE shift stress-test study
+# 4. Run non-circular LN proxy-Oracle, low-rank covariance, SLE shift stress-test & negative-control specificity study
 python src/ln_case_study/run_ln_case_study.py
 python src/ln_case_study/run_ln_cov_calibration.py
 python src/ln_case_study/run_ln_disease_shift_stress.py
+python src/ln_case_study/run_ln_negative_control.py
 
 # 5. Run rank-K sensitivity (K=16,32,64,128,full), Ledoit-Wolf/OAS comparison,
 #    calibration reliability diagrams, and 63-patient GSE294965 sensitivity audit

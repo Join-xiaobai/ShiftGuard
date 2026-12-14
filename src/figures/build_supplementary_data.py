@@ -294,14 +294,14 @@ def main() -> None:
     for mkey, gkey, lbl in [
         ("LowRank_K64", "all14", "LN All-14 (Low-Rank $K=64$)"),
         ("LowRank_K64", "unseen_cell_7", "LN \\texttt{unseen\\_cell} (7 sigs, LR)"),
-        ("LowRank_K64", "double_ood_7", "LN \\texttt{double\\_ood} (7 sigs, LR)"),
+        ("LowRank_K64", "double_ood_7", "LN \\texttt{double\\_ood} (7 sigs, LR; non-exch.)"),
         ("Diagonal", "all14", "LN All-14 (Diagonal baseline)"),
     ]:
         blk = ln_s[mkey][gkey]
         for idx_m, m in enumerate([0, 5, 10, 20, 40]):
             v = blk[str(m)]
             p_lbl = f"\\multirow{{5}}{{*}}{{{lbl}}}" if idx_m == 0 else ""
-            m_lbl = "0 (ZS)" if m == 0 else str(m)
+            m_lbl = "0 (ZS)" if m == 0 else ("5 (expl.)" if m == 5 else str(m))
             s9_conf_rows.append(
                 f"{p_lbl} & {m_lbl} & {v['picp90']:.4f}$\\pm${v['picp90_sd']:.4f} & "
                 f"{v['mpiw90']:.4f} & {v['is90']:.4f} & {v['crps']:.4f} & {v['q_hat']:.3f} \\\\"
@@ -321,15 +321,15 @@ def main() -> None:
     gs = conf_recal["gene_level_summary"]
     for gkey, lbl, ms_list in [
         ("sciplex3::unseen_cell_context", "Gene SciPlex3 \\texttt{unseen\\_cell}", [0, 5, 10, 20, 40]),
-        ("sciplex3::double_ood", "Gene SciPlex3 \\texttt{double\\_ood}", [0, 5, 10, 20]),
+        ("sciplex3::double_ood", "Gene SciPlex3 \\texttt{double\\_ood} (non-exch.)", [0, 5, 10, 20]),
         ("op3::unseen_cell_context", "Gene OP3 \\texttt{unseen\\_cell}", [0, 5, 10, 20, 40]),
-        ("op3::double_ood", "Gene OP3 \\texttt{double\\_ood}", [0, 5, 10]),
+        ("op3::double_ood", "Gene OP3 \\texttt{double\\_ood} (non-exch.)", [0, 5, 10]),
     ]:
         blk = gs[gkey]
         for idx_m, m in enumerate(ms_list):
             v = blk[str(m)]
             p_lbl = f"\\multirow{{{len(ms_list)}}}{{*}}{{{lbl}}}" if idx_m == 0 else ""
-            m_lbl = "0 (ZS)" if m == 0 else str(m)
+            m_lbl = "0 (ZS)" if m == 0 else ("5 (expl.)" if m == 5 else str(m))
             s9_conf_rows.append(
                 f"{p_lbl} & {m_lbl} & {v['picp90']:.4f}$\\pm${v['picp90_sd']:.4f} & "
                 f"{v['mpiw90']:.4f} & {v['is90']:.4f} & {v['crps']:.4f} & {v['q_hat']:.3f} \\\\"
@@ -337,22 +337,20 @@ def main() -> None:
         s9_conf_rows.append("\\midrule")
     s9_conf_body = "\n".join(s9_conf_rows[:-1])
 
-    # ---- Table S10: 63-Patient Stratified Bootstrap (B=1,000) Candidate Ranking Stability & Direct-Target Axis ----
+    # ---- Table S10: 25-Patient Stratified Bootstrap (B=1,000) Candidate Stability, Target & Mechanistic Overlap ----
     mech_axis = {
-        "TPCA-1": ("IKBKB, JAK2", "Direct JAK2/IKK2 $\\to$ STAT1/NF-$\\kappa$B axis"),
-        "PRT-062607": ("SYK", "Direct BCR/Fc$\\gamma$R--SYK $\\to$ B/myeloid IFN"),
-        "Tacalcitol": ("VDR", "Direct VDR $\\to$ indirect IFN/STAT1 attenuation"),
-        "IKK Inhibitor VII": ("CHUK, IKBKB", "Direct IKK-$\\alpha$/$\\beta$ $\\to$ NF-$\\kappa$B/inflammatory"),
-        "Dasatinib": ("ABL1, SRC", "Direct SRC/ABL $\\to$ Fc$\\gamma$R/BCR downstream"),
+        "TPCA-1": ("IKBKB, JAK2", "Axis~1: IKK/NF-$\\kappa$B + JAK2 (shares \\texttt{IKBKB} w/ IKK-VII) $\\to$ STAT1/IFN"),
+        "IKK Inhibitor VII": ("CHUK, IKBKB", "Axis~1: IKK-$\\alpha$/$\\beta$/NF-$\\kappa$B (shares \\texttt{IKBKB} w/ TPCA-1) $\\to$ inflammatory"),
+        "PRT-062607": ("SYK", "Axis~2: BCR/Fc$\\gamma$R proximal kinase (w/ Dasatinib) $\\to$ B/myeloid IFN"),
+        "Dasatinib": ("ABL1, SRC", "Axis~2: SRC/ABL proximal kinase (w/ PRT-062607) $\\to$ Fc$\\gamma$R/BCR"),
+        "Tacalcitol": ("VDR", "Axis~3: VDR nuclear receptor $\\to$ indirect IFN/STAT1 attenuation"),
     }
     s10_pat_rows = []
-    for cname in ["TPCA-1", "IKK Inhibitor VII", "Tacalcitol", "PRT-062607", "Dasatinib"]:
+    for cname in ["TPCA-1", "IKK Inhibitor VII", "PRT-062607", "Dasatinib", "Tacalcitol"]:
         mc = pat_boot["lineages"]["Myeloid"]["candidates"][cname]
         bc = pat_boot["lineages"]["B_cells"]["candidates"][cname]
         m_co, b_co = mc["dual_cohort_composite"], bc["dual_cohort_composite"]
         m_sp, b_sp = mc["spatial_only"], bc["spatial_only"]
-        ret_m = "/".join(k[:-1] for k, v in mc["retained_at_cov"].items() if v)
-        ret_b = "/".join(k[:-1] for k, v in bc["retained_at_cov"].items() if v)
         dt, axis_txt = mech_axis[cname]
         s10_pat_rows.append(
             f"\\textbf{{{cname}}} & {mc['prehoc_tier']}/{bc['prehoc_tier']} (100\\%) & "
@@ -361,7 +359,7 @@ def main() -> None:
             f"\\#{b_co['median_rank']:.0f} [{b_co['ci95_rank'][0]},{b_co['ci95_rank'][1]}] & "
             f"{b_co['top5_freq_pct']:.1f}\\% / {b_co['top10_freq_pct']:.1f}\\% & "
             f"{m_sp['top10_freq_pct']:.1f}\\% / {b_sp['top10_freq_pct']:.1f}\\% & "
-            f"\\texttt{{{dt}}} ({axis_txt}) \\\\"
+            f"\\texttt{{{dt}}} & {axis_txt} \\\\"
         )
     s10_pat_body = "\n".join(s10_pat_rows)
 
@@ -654,9 +652,9 @@ Compound & Group & ChEMBL / DrugBank ID & Independent MoA (Primary Target) & MAP
 \FloatBarrier
 \section{{Few-Shot Pilot-Perturbation Conformal Recalibration and 25-Patient SLE-vs-Control Bootstrap Ranking Stability}}
 \label{{sec:s9}}
-\paragraph{{Two-regime deployment via post-hoc few-shot pilot-perturbation conformal recalibration:}} Whereas primary \textsc{{ShiftGuard}} operates strictly zero-shot ($m=0$, zero target perturbations), practical wet-lab screens often profile a small pilot panel of $m\in\{{5,10,20,40\}}$ reference drugs in the target cell context. Because unperturbed DMSO controls carry zero perturbation ($\boldsymbol{{\Delta}}\equiv \mathbf{{0}}$), conformal residuals require labeled pilot perturbations rather than controls alone. Strictly post-hoc on frozen \textsc{{ShiftGuard}} predictions across compound-disjoint splits ($R=200$ draws for LN pathways; $R=30$ draws $\times$ 3 seeds for gene-level OOD), we compute the exact finite-sample split-conformal order statistic $\hat{{q}}_{{0.90}}^{{(m)}}=r_{{(k)}}$ at $k=\min(n_{{\text{{cal}}}},\lceil(n_{{\text{{cal}}}}+1)(1-\alpha)\rceil)$ over the sorted nonconformity scores $\{{|S_i-\hat{{S}}_i|/\hat{{\sigma}}_i\}}_{{i\in\mathcal{{C}}_m}}$ (using exact $k$-th order statistic rather than linear/ceiling-index interpolation to prevent $+1$ overshoot), and evaluate $[\hat{{S}}_j\pm\hat{{q}}_{{0.90}}^{{(m)}}\hat{{\sigma}}_j]$ and rescaled Gaussian CRPS ($\tilde{{\sigma}}_j=(\hat{{q}}_{{0.90}}^{{(m)}}/z_{{0.90}})\hat{{\sigma}}_j$) on strictly disjoint held-out compounds $\mathcal{{T}}_m$ (Fig.~\ref{{fig:s2}}A--B, Table~\ref{{tab:s9}}). Across all 14 LN pathway evaluations, $m=10$--$40$ pilot compounds close the residual zero-shot under-coverage gap precisely to nominal $0.90$ ($\text{{PICP-90}}: 0.688\to 0.900/0.904/0.901$ at $m=10/20/40$; $0.905$ at $m=5$) while further cutting All-14 $\text{{IS}}_{{90}}$ by $17.1\%$--$21.4\%$ ($2.008\to 1.665/1.593/1.578$; $-10.8\%$ at $m=5$) and improving CRPS ($0.1814\to 0.1795/0.1761/0.1759$). Because strict compound-level exchangeability at $\alpha=0.10$ requires $m\ge\lceil 1/\alpha\rceil-1=9$ pilot compounds, Table~\ref{{tab:s9}} additionally confirms compound-level recalibration for $m\in\{{10,20,40\}}$ ($\text{{PICP-90}}: 0.778\to 0.917/0.907/0.902$; $\text{{IS}}_{{90}}: 1.561\to 1.450/1.390$ at $m=20/40$). Comparing Low-Rank ($K=64$) vs.\ Diagonal propagation clarifies each layer's role: low-rank covariance dominates zero-shot ($m=0$: $\text{{IS}}_{{90}}$ $2.008$ vs.\ $2.563$) and few-shot ($m\le 20$: smaller multiplier $\hat{{q}}=3.35$ vs.\ $5.07$ and lower $\text{{IS}}_{{90}}$ $1.593$ vs.\ $1.605$), whereas at $m=40$ a per-pathway scalar largely absorbs the constant diagonal variance ratio ($1.578$ vs.\ $1.571$). At the gene level, $m=10$ pilot compounds close the \texttt{{SciPlex3 unseen\_cell}} gap ($\text{{PICP-90}}: 0.802\to 0.900\pm 0.009$, $\text{{IS}}_{{90}}: 0.580\to 0.564$) and tighten over-covered \texttt{{OP3 unseen\_cell}} intervals ($\text{{MPIW-90}}$ $-20.8\%$, $\text{{PICP-90}}: 0.925\to 0.901$). Under non-exchangeable \texttt{{double\_ood}} scaffold shifts, empirical coverage still approaches $0.90$ ($0.899$--$0.906$), but finite-sample dispersion is wider and heavy-tailed \texttt{{OP3 double\_ood}} incurs a modest sharpness trade-off ($\text{{IS}}_{{90}}$ $0.505\to 0.516$), underscoring that split-conformal guarantees rely on exchangeability and should be validated per shift regime.
+\paragraph{{Simulated-deployment few-shot pilot-perturbation conformal recalibration (theoretical guarantee vs.\ empirical coverage):}} Whereas primary \textsc{{ShiftGuard}} operates strictly zero-shot ($m=0$, zero target perturbations), we also evaluate a \emph{{simulated-deployment}} few-shot recalibration regime in which $m\in\{{5,10,20,40\}}$ held-out reference compounds are profiled in the target cell context. Critically, all calibration ground-truth residuals here come from held-out OP3 primary Myeloid/B-cell (or SciPlex3 cancer cell-line) perturbation responses projected onto frozen LN signatures---this is simulated deployment rather than pilot drug calibration conducted in human LN kidney biopsies. Because unperturbed DMSO controls carry zero perturbation ($\boldsymbol{{\Delta}}\equiv \mathbf{{0}}$), conformal residuals require labeled pilot perturbations rather than controls alone. Strictly post-hoc on frozen \textsc{{ShiftGuard}} predictions across compound-disjoint splits ($R=200$ draws for LN pathways; $R=30$ draws $\times$ 3 seeds for gene-level OOD), we compute the exact finite-sample split-conformal order statistic $\hat{{q}}_{{0.90}}^{{(m)}}=r_{{(k)}}$ at $k=\min(n_{{\text{{cal}}}},\lceil(n_{{\text{{cal}}}}+1)(1-\alpha)\rceil)$ over sorted nonconformity scores $\{{|S_i-\hat{{S}}_i|/\hat{{\sigma}}_i\}}_{{i\in\mathcal{{C}}_m}}$, and evaluate $[\hat{{S}}_j\pm\hat{{q}}_{{0.90}}^{{(m)}}\hat{{\sigma}}_j]$ and rescaled Gaussian CRPS ($\tilde{{\sigma}}_j=(\hat{{q}}_{{0.90}}^{{(m)}}/z_{{0.90}})\hat{{\sigma}}_j$) on strictly disjoint held-out compounds $\mathcal{{T}}_m$ (Fig.~\ref{{fig:s2}}A--B, Table~\ref{{tab:s9}}). Three theoretical distinctions govern interpretation: (i)~at $m=5$ pilot compounds, the 90\% split-conformal rank is $k=\lceil 6\times 0.9\rceil=6>5$, so truncating at the maximum order statistic $r_{{(5)}}$ provides a distribution-free compound-level lower bound of only $5/6=83.3\%$ (not 90\%); hence $m=5$ rows in Table~\ref{{tab:s9}} are explicitly flagged as \emph{{exploratory}} empirical results; (ii)~at $m\in\{{10,20,40\}}$ ($m\ge\lceil 1/\alpha\rceil-1=9$), compound-level calibration satisfies finite-sample 90\% coverage requirements under exchangeability (\texttt{{unseen\_cell}}); and (iii)~under \texttt{{double\_ood}} novel-scaffold shifts, strict exchangeability does not hold, so reported \texttt{{double\_ood}} PICP-90 values represent \emph{{empirical coverage}} rather than distribution-free guarantees. Empirically, across all 14 LN pathway evaluations, $m=10$--$40$ pilot compounds close the residual zero-shot under-coverage gap to $0.900$--$0.904$ (vs.\ $0.688$ at $m=0$; exploratory $m=5$: $0.905$) while cutting All-14 $\text{{IS}}_{{90}}$ by $17.1\%$--$21.4\%$ ($2.008\to 1.665/1.593/1.578$) and improving CRPS ($0.1814\to 0.1795/0.1761/0.1759$); strictly compound-level recalibration at $m\in\{{10,20,40\}}$ confirms $\text{{PICP-90}}: 0.778\to 0.917/0.907/0.902$ ($\text{{IS}}_{{90}}: 1.561\to 1.450/1.390$ at $m=20/40$). Low-rank covariance dominates zero-shot ($m=0$: $\text{{IS}}_{{90}}$ $2.008$ vs.\ $2.563$) and small-pilot regimes ($m\le 20$: $\hat{{q}}=3.35$ vs.\ $5.07$, $\text{{IS}}_{{90}}$ $1.593$ vs.\ $1.605$), whereas at $m=40$ a per-pathway scalar largely absorbs the diagonal ratio ($1.578$ vs.\ $1.571$). At the gene level, $m=10$ closes \texttt{{SciPlex3 unseen\_cell}} ($\text{{PICP-90}}: 0.802\to 0.900\pm 0.009$, $\text{{IS}}_{{90}}: 0.580\to 0.564$) and tightens \texttt{{OP3 unseen\_cell}} ($\text{{MPIW-90}}$ $-20.8\%$, $\text{{PICP-90}}: 0.925\to 0.901$), whereas non-exchangeable \texttt{{OP3 double\_ood}} incurs a modest sharpness trade-off ($\text{{IS}}_{{90}}$ $0.505\to 0.516$).
 
-\paragraph{{25-patient SLE-vs-Control stratified bootstrap candidate ranking stability and mechanistic axis mapping:}} To test whether Table~2 LN candidate rankings depend on patient cohort composition, we performed $B=1,000$ stratified patient-level bootstrap resamples of the 25~SLE and Control unique patients in GSE294965 (resampling 19~SLE and 6~Control patients with replacement from the 63-patient atlas while keeping all biopsies per patient intact), recomputing spatial DE signatures and frozen \textsc{{ShiftGuard}} Tier~1/2 $\text{{LCB}}_{{90}}$ rankings in every replicate under both the dual-cohort composite and spatial-only signatures (Fig.~\ref{{fig:s2}}C, Table~\ref{{tab:s10}}). Full-pool rankings were highly stable across patient resampling (dual-cohort Spearman $\rho=0.9973$ [95\% CI $0.9908$--$0.9994$] in Myeloid and $0.9961$ [$0.9850$--$0.9993$] in B cells; spatial-only $\rho=0.9867$ [$0.9513$--$0.9970$] and $0.9682$ [$0.8487$--$0.9946$]). \textit{{TPCA-1}} ranked \#1 in $100.0\%$ of resamples in both lineages (95\% rank CI $[1,1]$); \textit{{Tacalcitol}} and \textit{{IKK Inhibitor VII}} entered Top-5 in $98.5\%$--$100\%$ of replicates in their primary lineages and Top-10 in $100\%$ in both; \textit{{PRT-062607}} achieved $100\%$ Top-5 in B cells ($98.0\%$ Top-10 even spatial-only, reflecting canonical BCR/SYK B-cell specificity); and \textit{{Dasatinib}} achieved $100\%/90.9\%$ Top-10 stability (M/B). Because pre-hoc risk tiers depend solely on frozen $\hat{{u}}_d$, tier assignments are $100\%$ invariant to patient resampling, with $3/4/5/5$ (Myeloid) and $4/4/5/5$ (B cells) of the five candidates retained across $50\%/60\%/70\%/80\%$ coverage thresholds. Table~\ref{{tab:s10}} explicitly separates each candidate's direct pharmacological target from its downstream transcriptional association with the LN \textit{{STAT1}}/IFN axis (computational hypothesis generation, not clinical efficacy proof).
+\paragraph{{25-patient SLE-vs-Control bootstrap stability, mechanistic overlap, and four-layer interpretation boundary:}} To test whether Table~2 LN candidate rankings depend on patient cohort composition, we performed $B=1,000$ stratified patient-level bootstrap resamples of the 25~SLE and Control unique patients in GSE294965 (19~SLE + 6~Control with replacement from the 63-patient atlas, keeping biopsies per patient intact), recomputing spatial DE signatures and frozen \textsc{{ShiftGuard}} Tier~1/2 $\text{{LCB}}_{{90}}$ rankings in every replicate (Fig.~\ref{{fig:s2}}C, Table~\ref{{tab:s10}}). Rankings were highly stable (dual-cohort Spearman $\rho=0.9973$ [95\% CI $0.9908$--$0.9994$] in Myeloid and $0.9961$ [$0.9850$--$0.9993$] in B cells; spatial-only $\rho=0.9867$ [$0.9513$--$0.9970$] and $0.9682$ [$0.8487$--$0.9946$]), with \textit{{TPCA-1}} \#1 in $100.0\%$ of resamples ($[1,1]$), $90.9\%$--$100\%$ Top-10 inclusion across all five candidates, $100\%$ pre-hoc tier invariance, and $3/4/5/5$ (Myeloid) and $4/4/5/5$ (B cells) retained across $50\%/60\%/70\%/80\%$ coverage thresholds. Crucially, Table~\ref{{tab:s10}} separates direct pharmacological targets from downstream LN transcriptional associations and explicitly documents \emph{{mechanistic overlap}}: the five prioritized compounds do \emph{{not}} represent five independent pathways, instead converging onto three overlapping immune-signaling axes---Axis~1 (IKK/NF-$\kappa$B--JAK2: \textit{{TPCA-1}} and \textit{{IKK Inhibitor VII}} share direct target \texttt{{IKBKB}}), Axis~2 (BCR/Fc$\gamma$R proximal kinases: \textit{{PRT-062607}} [\texttt{{SYK}}] and \textit{{Dasatinib}} [\texttt{{SRC/ABL}}]), and Axis~3 (VDR nuclear receptor: \textit{{Tacalcitol}}, indirect IFN/\textit{{STAT1}} attenuation). Finally, our LN interpretation strictly separates four evidentiary layers: (1)~disease-associated gene expression (GSE294965 spatial atlas, GSE200306 serial clinical biopsies, and 63-patient Welch/MWU DE converging on \textit{{STAT1}}), (2)~model-predicted perturbation direction and primary-immune proxy-Oracle verification in OP3 Myeloid/B cells, (3)~ChEMBL/DrugBank-verified direct drug targets and pathway overlap, and (4)~in-vivo therapeutic efficacy in human LN, which \emph{{cannot}} be established from these datasets and requires dedicated experimental validation.
 
 \begin{{figure}}[!htbp]
 \centering
@@ -669,7 +667,7 @@ Compound & Group & ChEMBL / DrugBank ID & Independent MoA (Primary Target) & MAP
 
 \begin{{table}}[!htbp]
 \centering
-\caption{{Post-hoc few-shot pilot-perturbation conformal recalibration ($m\in\{{0,5,10,20,40\}}$ strictly compound-disjoint pilot drugs; exact order statistic $k=\min(n,\lceil(n+1)(1-\alpha)\rceil)$) on frozen \textsc{{ShiftGuard}} predictions across LN pathways ($R=200$ draws, both condition-level and strictly exchangeable compound-level $m\ge 10$) and gene-level OOD regimes ($R=30\times 3$ seeds). Note: \texttt{{OP3 double\_ood}} has $\sim 20$ test compounds/seed ($m\le 10$ to preserve $\ge 5$ disjoint test compounds).}}
+\caption{{Simulated-deployment post-hoc few-shot pilot-perturbation conformal recalibration ($m\in\{{0,5,10,20,40\}}$ strictly compound-disjoint pilot drugs calibrated on held-out OP3 primary Myeloid/B or SciPlex3 perturbations, not in-vivo LN kidney biopsies; exact order statistic $k=\min(n,\lceil(n+1)(1-\alpha)\rceil)$) across LN pathways ($R=200$ draws) and gene-level OOD regimes ($R=30\times 3$ seeds). \textbf{{Theoretical vs.\ empirical note:}} $m=5$ (\texttt{{5 (expl.)}}) is exploratory because compound-level $k=\lceil 5.4\rceil=6>5$ truncates at the max residual (distribution-free bound $5/6=83.3\%$, not 90\%); $m\in\{{10,20,40\}}$ satisfies 90\% finite-sample requirements under exchangeable \texttt{{unseen\_cell}}; \texttt{{double\_ood}} (\texttt{{non-exch.}}) reports empirical coverage without a distribution-free guarantee. \texttt{{OP3 double\_ood}} has $\sim 20$ test compounds/seed ($m\le 10$ preserves $\ge 5$ disjoint test compounds).}}
 \label{{tab:s9}}
 \renewcommand{{\arraystretch}}{{0.82}}
 \small
@@ -686,13 +684,13 @@ Regime / Propagation & Pilot $m$ & PICP-90 (Mean$\pm$SD) & MPIW-90 & $\text{{IS}
 
 \begin{{table}}[!htbp]
 \centering
-\caption{{25-patient SLE-vs-Control stratified bootstrap ($B=1,000$; 19~SLE + 6~Control unique patients from the 63-patient GSE294965 atlas) Tier~1/2 candidate ranking stability (Dual-Cohort Composite and Spatial-Only) with pre-hoc tier invariance and direct pharmacological target vs.\ downstream LN transcriptional axis mapping.}}
+\caption{{25-patient SLE-vs-Control stratified bootstrap ($B=1,000$; 19~SLE + 6~Control unique patients from GSE294965) Tier~1/2 candidate ranking stability with pre-hoc tier invariance, direct pharmacological target, and mechanistic overlap across three convergent immune axes (not five independent pathways; hypothesis generation only, not clinical efficacy proof).}}
 \label{{tab:s10}}
 \renewcommand{{\arraystretch}}{{1.02}}
 \resizebox{{\textwidth}}{{!}}{{%
-\begin{{tabular}}{{lcccccll}}
+\begin{{tabular}}{{lccccclll}}
 \toprule
-Candidate & Tier M/B (Inv.) & Mye Med [95\% CI] & Mye Top-5 / 10 & B Med [95\% CI] & B Top-5 / 10 & Sp-Only Top-10 M/B & Direct Target (Downstream Axis) \\
+Candidate & Tier M/B (Inv.) & Mye Med [95\% CI] & Mye Top-5 / 10 & B Med [95\% CI] & B Top-5 / 10 & Sp-Only Top-10 M/B & Direct Target & Convergent Axis / Overlap $\to$ Downstream LN Link \\
 \midrule
 {s10_pat_body}
 \bottomrule
