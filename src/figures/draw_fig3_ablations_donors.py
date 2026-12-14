@@ -99,9 +99,9 @@ def main() -> None:
 \begin{tikzpicture}
 \begin{axis}[
     name=axA,
-    width=8.4cm, height=3.8cm,
+    width=8.4cm, height=3.65cm,
     ybar=1.2pt, bar width=4.6pt,
-    ymin=0, ymax=23.5,
+    ymin=0, ymax=24.5,
     ylabel={Per-Seed Wins / 18 ($\uparrow$)},
     ylabel style={font=\small\bfseries},
     title={\textbf{(A)} 18-Seed Modular Ablations (6 Splits $\times$ 3 Seeds)},
@@ -120,18 +120,18 @@ def main() -> None:
 \addplot[fill=orangebar, draw=orangebar!80!black] table[x=idx, y=ShiftCal] {fig3a.dat};
 \legend{ShiftGate, CrossFit, ShiftCal}
 \draw[crimson, dashed, line width=0.8pt] (axis cs:0.3,9) -- (axis cs:7.7,9);
-\node[crimson, font=\scriptsize\bfseries, fill=white, fill opacity=0.90, text opacity=1.0, inner sep=1.2pt, anchor=south west] at (axis cs:0.95,9.3) {50\% parity (9/18)};
+\node[crimson, font=\scriptsize\bfseries, align=center, inner sep=1pt, anchor=south] at (axis cs:2.38,9.35) {50\%\\[-2pt](9/18)};
 \end{axis}
 
 \begin{axis}[
     name=axB,
-    at={(axA.south west)}, anchor=north west, yshift=-1.55cm,
-    width=8.4cm, height=4.0cm,
-    ymin=0.068, ymax=0.156,
+    at={(axA.south west)}, anchor=north west, yshift=-2.35cm,
+    width=8.4cm, height=3.60cm,
+    ymin=0.070, ymax=0.150,
     ylabel={Donor RMSE ($\downarrow$)},
     ylabel style={font=\small\bfseries},
     title={\textbf{(B)} OP3 Per-Donor RMSE (9/9 vs.\ NoGate/Ridge/CMonge)},
-    title style={font=\footnotesize, yshift=1pt},
+    title style={font=\footnotesize, yshift=25pt},
     xtick=data,
     xticklabels={Drg-D1, Drg-D2, Drg-D3, Cel-D1, Cel-D2, Cel-D3, Dbl-D1, Dbl-D2, Dbl-D3},
     x tick label style={rotate=32, anchor=east, font=\footnotesize},
@@ -139,7 +139,7 @@ def main() -> None:
     y tick label style={font=\footnotesize, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
     ymajorgrids=true, grid style={dashed, gray!35},
     enlarge x limits=0.06,
-    legend style={at={(0.02,0.98)}, anchor=north west, legend columns=3, font=\scriptsize, draw=gray!50, fill=white, fill opacity=0.95, column sep=3pt, row sep=-1pt},
+    legend style={at={(0.50,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=gray!50, fill=white, column sep=4pt, row sep=-1pt},
 ]
 \addplot[color=navy, line width=1.4pt, mark=*, mark size=1.8pt] table[x=idx, y=ShiftGuard] {fig3b.dat};
 \addplot[color=tealbar, dashed, line width=1.0pt, mark=triangle*, mark size=1.9pt] table[x=idx, y=DeepEns] {fig3b.dat};
@@ -147,11 +147,11 @@ def main() -> None:
 \addplot[color=orangebar, dashdotted, line width=1.0pt, mark=diamond*, mark size=1.9pt] table[x=idx, y=Ridge] {fig3b.dat};
 \addplot[color=purplec, line width=0.9pt, mark=x, mark size=2.2pt] table[x=idx, y=CMonge] {fig3b.dat};
 \legend{ShiftGuard, DeepEns, NoGate, Ridge, CMonge}
-\draw[gray!65, dashed, line width=0.7pt] (axis cs:3.5,0.068) -- (axis cs:3.5,0.156);
-\draw[gray!65, dashed, line width=0.7pt] (axis cs:6.5,0.068) -- (axis cs:6.5,0.156);
-\node[font=\scriptsize, gray!70!black] at (axis cs:2.0,0.0725) {Drug};
-\node[font=\scriptsize, gray!70!black] at (axis cs:5.0,0.0725) {Unseen Cell};
-\node[font=\scriptsize, gray!70!black] at (axis cs:8.0,0.0725) {Double OOD};
+\draw[gray!65, dashed, line width=0.7pt] (axis cs:3.5,0.070) -- (axis cs:3.5,0.150);
+\draw[gray!65, dashed, line width=0.7pt] (axis cs:6.5,0.070) -- (axis cs:6.5,0.150);
+\node[font=\scriptsize, gray!70!black] at (axis cs:2.0,0.1445) {Drug};
+\node[font=\scriptsize, gray!70!black] at (axis cs:5.0,0.1445) {Unseen Cell};
+\node[font=\scriptsize, gray!70!black] at (axis cs:8.0,0.1445) {Double OOD};
 \end{axis}
 \end{tikzpicture}
 \end{document}

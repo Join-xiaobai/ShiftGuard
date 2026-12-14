@@ -1,0 +1,382 @@
+{
+  "n_boot": 1000,
+  "lineages": {
+    "Myeloid": {
+      "n_patients_sle": 19,
+      "n_patients_ctrl": 6,
+      "n_drugs_total": 140,
+      "n_drugs_tier12": 98,
+      "boot_rank_rho_composite": {
+        "mean": 0.9973,
+        "ci95": [
+          0.9908,
+          0.9994
+        ]
+      },
+      "boot_rank_rho_spatial_only": {
+        "mean": 0.9867,
+        "ci95": [
+          0.9513,
+          0.997
+        ]
+      },
+      "candidates": {
+        "TPCA-1": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 1,
+            "median_rank": 1.0,
+            "ci95_rank": [
+              1,
+              1
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 7,
+            "median_rank": 6.0,
+            "ci95_rank": [
+              4,
+              13
+            ],
+            "top5_freq_pct": 33.1,
+            "top10_freq_pct": 92.6,
+            "top15_freq_pct": 98.8
+          }
+        },
+        "PRT-062607": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 8,
+            "median_rank": 7.0,
+            "ci95_rank": [
+              5,
+              10
+            ],
+            "top5_freq_pct": 20.3,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 24,
+            "median_rank": 25.0,
+            "ci95_rank": [
+              18,
+              38
+            ],
+            "top5_freq_pct": 0.0,
+            "top10_freq_pct": 0.0,
+            "top15_freq_pct": 0.2
+          }
+        },
+        "Tacalcitol": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 3,
+            "median_rank": 3.0,
+            "ci95_rank": [
+              2,
+              3
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 2,
+            "median_rank": 3.0,
+            "ci95_rank": [
+              1,
+              5
+            ],
+            "top5_freq_pct": 97.7,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          }
+        },
+        "IKK Inhibitor VII": {
+          "prehoc_tier": "T2",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": false,
+            "60%": false,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 2,
+            "median_rank": 2.0,
+            "ci95_rank": [
+              2,
+              3
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 5,
+            "median_rank": 5.0,
+            "ci95_rank": [
+              2,
+              13
+            ],
+            "top5_freq_pct": 59.0,
+            "top10_freq_pct": 93.4,
+            "top15_freq_pct": 98.1
+          }
+        },
+        "Dasatinib": {
+          "prehoc_tier": "T2",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": false,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 5,
+            "median_rank": 6.0,
+            "ci95_rank": [
+              5,
+              9
+            ],
+            "top5_freq_pct": 34.6,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 11,
+            "median_rank": 11.0,
+            "ci95_rank": [
+              7,
+              19
+            ],
+            "top5_freq_pct": 0.0,
+            "top10_freq_pct": 43.2,
+            "top15_freq_pct": 91.3
+          }
+        }
+      },
+      "threshold_retention_of_5": {
+        "50%": 3,
+        "60%": 4,
+        "70%": 5,
+        "80%": 5
+      }
+    },
+    "B_cells": {
+      "n_patients_sle": 19,
+      "n_patients_ctrl": 6,
+      "n_drugs_total": 139,
+      "n_drugs_tier12": 97,
+      "boot_rank_rho_composite": {
+        "mean": 0.9961,
+        "ci95": [
+          0.985,
+          0.9993
+        ]
+      },
+      "boot_rank_rho_spatial_only": {
+        "mean": 0.9682,
+        "ci95": [
+          0.8487,
+          0.9946
+        ]
+      },
+      "candidates": {
+        "TPCA-1": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 1,
+            "median_rank": 1.0,
+            "ci95_rank": [
+              1,
+              1
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 2,
+            "median_rank": 1.0,
+            "ci95_rank": [
+              1,
+              2
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          }
+        },
+        "PRT-062607": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 2,
+            "median_rank": 2.0,
+            "ci95_rank": [
+              2,
+              3
+            ],
+            "top5_freq_pct": 100.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 5,
+            "median_rank": 5.0,
+            "ci95_rank": [
+              3,
+              10
+            ],
+            "top5_freq_pct": 63.0,
+            "top10_freq_pct": 98.0,
+            "top15_freq_pct": 99.4
+          }
+        },
+        "Tacalcitol": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 6,
+            "median_rank": 6.0,
+            "ci95_rank": [
+              6,
+              8
+            ],
+            "top5_freq_pct": 2.0,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 4,
+            "median_rank": 5.0,
+            "ci95_rank": [
+              3,
+              8
+            ],
+            "top5_freq_pct": 62.4,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          }
+        },
+        "IKK Inhibitor VII": {
+          "prehoc_tier": "T2",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": false,
+            "60%": false,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 3,
+            "median_rank": 3.0,
+            "ci95_rank": [
+              3,
+              5
+            ],
+            "top5_freq_pct": 98.5,
+            "top10_freq_pct": 100.0,
+            "top15_freq_pct": 100.0
+          },
+          "spatial_only": {
+            "obs_rank_patient": 6,
+            "median_rank": 6.0,
+            "ci95_rank": [
+              3,
+              18
+            ],
+            "top5_freq_pct": 39.8,
+            "top10_freq_pct": 90.3,
+            "top15_freq_pct": 96.6
+          }
+        },
+        "Dasatinib": {
+          "prehoc_tier": "T1",
+          "tier_invariance_pct": 100.0,
+          "retained_at_cov": {
+            "50%": true,
+            "60%": true,
+            "70%": true,
+            "80%": true
+          },
+          "dual_cohort_composite": {
+            "obs_rank_patient": 8,
+            "median_rank": 8.0,
+            "ci95_rank": [
+              7,
+              14
+            ],
+            "top5_freq_pct": 0.0,
+            "top10_freq_pct": 90.9,
+            "top15_freq_pct": 99.3
+          },
+          "spatial_only": {
+            "obs_rank_patient": 8,
+            "median_rank": 8.0,
+            "ci95_rank": [
+              4,
+              17
+            ],
+            "top5_freq_pct": 9.7,
+            "top10_freq_pct": 85.5,
+            "top15_freq_pct": 96.7
+          }
+        }
+      },
+      "threshold_retention_of_5": {
+        "50%": 4,
+        "60%": 4,
+        "70%": 5,
+        "80%": 5
+      }
+    }
+  },
+  "elapsed_sec": 31.3
+}

@@ -60,11 +60,16 @@ python src/ln_case_study/run_ln_disease_shift_stress.py
 # 5. Run rank-K sensitivity (K=16,32,64,128,full), Ledoit-Wolf/OAS comparison,
 #    calibration reliability diagrams, and 63-patient GSE294965 sensitivity audit
 python src/shiftguard/run_p1_experiments.py
+
+# 6. Run Route A hardening audits (deduplicated compound-clustered B=25,000 Table S7,
+#    25-patient stratified bootstrap ranking stability, exact finite-sample pilot
+#    conformal recalibration, and 63-patient Welch + Mann-Whitney U DE audit)
+python src/shiftguard/run_route_a_upgrade.py
 ```
 
 ## Official SOTA Verification
 
-All six verbatim official SOTA architectures (`STATE`, `chemCPA`, `PertDiff`, `CMonge`, `CellFlow`, `MAP`) are evaluated from scratch on identical frozen splits and gene universes via adapters in `src/stage2_sota/`. Exact verified Git commits, hyperparameters, compute budgets, and the complete 300-row core and 180-row official-SOTA statistical audit tables are archived in `audits/` (`table_s_index_core300.csv`, `table_s_index_sota180.csv`, `unified_p0_audit.json`, `p1_12_covariance_sensitivity.json`).
+All six verbatim official SOTA architectures (`STATE`, `chemCPA`, `PertDiff`, `CMonge`, `CellFlow`, `MAP`) are evaluated from scratch on identical frozen splits and gene universes via adapters in `src/stage2_sota/`. Exact verified Git commits, hyperparameters, compute budgets, and the complete 300-row core, 180-row official-SOTA, and Route A hardening audit summaries are archived in `audits/` (`table_s_index_core300.csv`, `table_s_index_sota180.csv`, `unified_p0_audit.json`, `p1_12_covariance_sensitivity.json`, `a1_s7_dedup_bootstrap_25k.json`, `a2_patient_bootstrap_ranking.json`, `a3_pilot_conformal_recalibration.json`, `a4_patient_level_de_full.json`).
 
 ## License
 
