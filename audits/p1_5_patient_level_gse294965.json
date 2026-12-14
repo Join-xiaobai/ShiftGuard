@@ -1,0 +1,277 @@
+{
+  "n_unique_patients": 63,
+  "n_biopsies": 151,
+  "patients_by_disease": {
+    "ANCA": 32,
+    "SLE": 19,
+    "Cntrl": 6,
+    "GBM": 6
+  },
+  "biopsies_per_patient": {
+    "min": 1,
+    "median": 2.0,
+    "max": 5
+  },
+  "signature_concordance_patient_vs_biopsy": {
+    "Myeloid_SLE": {
+      "pearson_r": 0.9905,
+      "spearman_rho": 0.9882,
+      "n_pat_sle": 19,
+      "n_pat_ctrl": 6,
+      "n_pat_anca": 32,
+      "n_fdr05_genes": 159,
+      "key_genes": {
+        "STAT1": {
+          "diff_sle_vs_ctrl": 0.8126,
+          "p_sle_vs_ctrl": 0.0001096213300844063,
+          "fdr_sle_vs_ctrl": 0.001422114552446352,
+          "diff_sle_vs_anca": 0.4468,
+          "p_sle_vs_anca": 0.011227100450319182
+        },
+        "C1QB": {
+          "diff_sle_vs_ctrl": 1.7156,
+          "p_sle_vs_ctrl": 3.205191136148645e-05,
+          "fdr_sle_vs_ctrl": 0.0008097324975533419,
+          "diff_sle_vs_anca": 0.2833,
+          "p_sle_vs_anca": 0.04239488142631859
+        },
+        "C1QC": {
+          "diff_sle_vs_ctrl": 1.4396,
+          "p_sle_vs_ctrl": 5.092130804241292e-05,
+          "fdr_sle_vs_ctrl": 0.0010184261608482583,
+          "diff_sle_vs_anca": 0.2029,
+          "p_sle_vs_anca": 0.10120031746644423
+        },
+        "OAS3": {
+          "diff_sle_vs_ctrl": 0.8984,
+          "p_sle_vs_ctrl": 0.0012128414307514184,
+          "fdr_sle_vs_ctrl": 0.007560569957930919,
+          "diff_sle_vs_anca": 0.6499,
+          "p_sle_vs_anca": 0.007920485700190974
+        },
+        "CD38": {
+          "diff_sle_vs_ctrl": 0.9266,
+          "p_sle_vs_ctrl": 0.0016864062720675715,
+          "fdr_sle_vs_ctrl": 0.009598397261785548,
+          "diff_sle_vs_anca": 0.0675,
+          "p_sle_vs_anca": 0.6306971432912389
+        },
+        "LYZ": {
+          "diff_sle_vs_ctrl": 1.3864,
+          "p_sle_vs_ctrl": 0.00858972609918855,
+          "fdr_sle_vs_ctrl": 0.029877308171090612,
+          "diff_sle_vs_anca": -0.375,
+          "p_sle_vs_anca": 0.0005472802106880951
+        },
+        "TIMP1": {
+          "diff_sle_vs_ctrl": 1.818,
+          "p_sle_vs_ctrl": 2.201262086016576e-05,
+          "fdr_sle_vs_ctrl": 0.0007044038675253043,
+          "diff_sle_vs_anca": -0.2399,
+          "p_sle_vs_anca": 0.14394631089969284
+        },
+        "CCR2": {
+          "diff_sle_vs_ctrl": 0.9125,
+          "p_sle_vs_ctrl": 0.0033550689288295906,
+          "fdr_sle_vs_ctrl": 0.014147134321198506,
+          "diff_sle_vs_anca": -0.4561,
+          "p_sle_vs_anca": 6.851537550713159e-05
+        }
+      }
+    },
+    "Myeloid_GlomNiche_SLE": {
+      "pearson_r": 0.9825,
+      "spearman_rho": 0.9793,
+      "n_pat_sle": 19,
+      "n_pat_ctrl": 6,
+      "n_pat_anca": 29,
+      "n_fdr05_genes": 95,
+      "key_genes": {
+        "STAT1": {
+          "diff_sle_vs_ctrl": 0.6214,
+          "p_sle_vs_ctrl": 0.0017350111135520149,
+          "fdr_sle_vs_ctrl": 0.01757441640715501,
+          "diff_sle_vs_anca": 0.47,
+          "p_sle_vs_anca": 0.0074847863064607355
+        },
+        "C1QB": {
+          "diff_sle_vs_ctrl": 1.5866,
+          "p_sle_vs_ctrl": 0.0004128993560462876,
+          "fdr_sle_vs_ctrl": 0.007340432996378447,
+          "diff_sle_vs_anca": 0.1846,
+          "p_sle_vs_anca": 0.0947366111706289
+        },
+        "C1QC": {
+          "diff_sle_vs_ctrl": 1.2425,
+          "p_sle_vs_ctrl": 0.0009251838076151835,
+          "fdr_sle_vs_ctrl": 0.011102205691382202,
+          "diff_sle_vs_anca": 0.0287,
+          "p_sle_vs_anca": 0.915749528766672
+        },
+        "OAS3": {
+          "diff_sle_vs_ctrl": 0.9018,
+          "p_sle_vs_ctrl": 0.0035797045847188306,
+          "fdr_sle_vs_ctrl": 0.025645644786045352,
+          "diff_sle_vs_anca": 0.6439,
+          "p_sle_vs_anca": 0.008338147747580647
+        },
+        "CD38": {
+          "diff_sle_vs_ctrl": 0.5497,
+          "p_sle_vs_ctrl": 0.06169943454638976,
+          "fdr_sle_vs_ctrl": 0.1702053366796959,
+          "diff_sle_vs_anca": -0.1005,
+          "p_sle_vs_anca": 0.5912542828305747
+        },
+        "LYZ": {
+          "diff_sle_vs_ctrl": 1.2073,
+          "p_sle_vs_ctrl": 0.006142090605476558,
+          "fdr_sle_vs_ctrl": 0.03681366738448427,
+          "diff_sle_vs_anca": -0.3443,
+          "p_sle_vs_anca": 0.0013363865650503589
+        },
+        "TIMP1": {
+          "diff_sle_vs_ctrl": 2.0185,
+          "p_sle_vs_ctrl": 0.00016189145361526688,
+          "fdr_sle_vs_ctrl": 0.004571052807960476,
+          "diff_sle_vs_anca": -0.3565,
+          "p_sle_vs_anca": 0.11472320822810257
+        },
+        "CCR2": {
+          "diff_sle_vs_ctrl": 0.647,
+          "p_sle_vs_ctrl": 0.02469193664684847,
+          "fdr_sle_vs_ctrl": 0.09062177233685512,
+          "diff_sle_vs_anca": -0.7531,
+          "p_sle_vs_anca": 0.00012973389126788085
+        }
+      }
+    },
+    "B_Plasma_SLE": {
+      "pearson_r": 0.9699,
+      "spearman_rho": 0.9622,
+      "n_pat_sle": 19,
+      "n_pat_ctrl": 6,
+      "n_pat_anca": 32,
+      "n_fdr05_genes": 43,
+      "key_genes": {
+        "STAT1": {
+          "diff_sle_vs_ctrl": 1.1422,
+          "p_sle_vs_ctrl": 5.865633448690492e-06,
+          "fdr_sle_vs_ctrl": 0.0005631008110742873,
+          "diff_sle_vs_anca": 0.6017,
+          "p_sle_vs_anca": 0.00215937830354444
+        },
+        "C1QB": {
+          "diff_sle_vs_ctrl": 1.5582,
+          "p_sle_vs_ctrl": 0.00018510218428962444,
+          "fdr_sle_vs_ctrl": 0.005977653114137722,
+          "diff_sle_vs_anca": 0.1088,
+          "p_sle_vs_anca": 0.6400641336834532
+        },
+        "C1QC": {
+          "diff_sle_vs_ctrl": 1.8465,
+          "p_sle_vs_ctrl": 0.00013519675754147069,
+          "fdr_sle_vs_ctrl": 0.005407870301658828,
+          "diff_sle_vs_anca": 0.0888,
+          "p_sle_vs_anca": 0.697712329141694
+        },
+        "OAS3": {
+          "diff_sle_vs_ctrl": 1.3212,
+          "p_sle_vs_ctrl": 0.02707334506392046,
+          "fdr_sle_vs_ctrl": 0.13065234404692916,
+          "diff_sle_vs_anca": 0.4563,
+          "p_sle_vs_anca": 0.07907210813900613
+        },
+        "CD38": {
+          "diff_sle_vs_ctrl": 0.826,
+          "p_sle_vs_ctrl": 6.20275905031475e-05,
+          "fdr_sle_vs_ctrl": 0.0033081381601678663,
+          "diff_sle_vs_anca": 0.5503,
+          "p_sle_vs_anca": 0.0006742534206462147
+        },
+        "LYZ": {
+          "diff_sle_vs_ctrl": 1.5656,
+          "p_sle_vs_ctrl": 0.0006755424772995337,
+          "fdr_sle_vs_ctrl": 0.014098277787120701,
+          "diff_sle_vs_anca": -0.1496,
+          "p_sle_vs_anca": 0.35417307962281197
+        },
+        "TIMP1": {
+          "diff_sle_vs_ctrl": 1.5605,
+          "p_sle_vs_ctrl": 0.00038220090437170265,
+          "fdr_sle_vs_ctrl": 0.009422103437371295,
+          "diff_sle_vs_anca": -0.3804,
+          "p_sle_vs_anca": 0.07669763771134559
+        },
+        "CCR2": {
+          "diff_sle_vs_ctrl": 1.892,
+          "p_sle_vs_ctrl": 8.210103175901025e-05,
+          "fdr_sle_vs_ctrl": 0.003940849524432492,
+          "diff_sle_vs_anca": 0.5707,
+          "p_sle_vs_anca": 0.0006549081805746786
+        }
+      }
+    }
+  },
+  "drug_ranking_concordance_patient_vs_biopsy": {
+    "Myeloid": {
+      "n_drugs": 140,
+      "spearman_rho": 0.99726,
+      "p_value": 6.170735007852866e-158,
+      "top10_overlap": 9,
+      "top5_patient_level": [
+        "UNII-BXU45ZH6LI",
+        "Ganetespib (STA-9090)",
+        "Resminostat",
+        "Scriptaid",
+        "BAY 61-3606"
+      ],
+      "top5_biopsy_level": [
+        "UNII-BXU45ZH6LI",
+        "Ganetespib (STA-9090)",
+        "BAY 61-3606",
+        "Resminostat",
+        "Scriptaid"
+      ]
+    },
+    "Myeloid_GlomNiche": {
+      "n_drugs": 140,
+      "spearman_rho": 0.97998,
+      "p_value": 1.2959968408158208e-98,
+      "top10_overlap": 10,
+      "top5_patient_level": [
+        "UNII-BXU45ZH6LI",
+        "Scriptaid",
+        "Resminostat",
+        "Ganetespib (STA-9090)",
+        "BAY 61-3606"
+      ],
+      "top5_biopsy_level": [
+        "UNII-BXU45ZH6LI",
+        "Ganetespib (STA-9090)",
+        "BAY 61-3606",
+        "Resminostat",
+        "Scriptaid"
+      ]
+    },
+    "B_cells": {
+      "n_drugs": 139,
+      "spearman_rho": 0.99185,
+      "p_value": 1.7188063533846963e-124,
+      "top10_overlap": 9,
+      "top5_patient_level": [
+        "Ganetespib (STA-9090)",
+        "AT13387",
+        "BAY 61-3606",
+        "UNII-BXU45ZH6LI",
+        "Mometasone Furoate"
+      ],
+      "top5_biopsy_level": [
+        "Ganetespib (STA-9090)",
+        "BAY 61-3606",
+        "AT13387",
+        "UNII-BXU45ZH6LI",
+        "Mometasone Furoate"
+      ]
+    }
+  }
+}

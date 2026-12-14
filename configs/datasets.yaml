@@ -1,0 +1,37 @@
+# Public dataset registry for ShiftGuard (NCBI GEO)
+# Set DATA_ROOT environment variable to your local/server storage path (datasets are not bundled in Git).
+
+data_root_env: DATA_ROOT
+
+datasets:
+  op3:
+    name: OP3_PBMC
+    role: primary_perturbation_benchmark
+    accession: GSE279945
+    source_urls:
+      geo: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945
+    summary: "298,087 primary human PBMC cells across 3 donors, 6 immune subsets (cell_type_orig), and 143 net compounds (control: Dimethyl Sulfoxide); aggregated to 2,441 donor-level conditions x 2,416 HVGs."
+
+  sciplex3:
+    name: SciPlex3
+    role: external_perturbation_benchmark
+    accession: GSE139944
+    source_urls:
+      geo: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE139944
+    summary: "680,685 24h cells across 3 cancer cell lines (A549, MCF7, K562) and 188 drugs; evaluated across 2,000 HVGs."
+
+  gse200306:
+    name: LN_Clinical_Serial_Biopsies
+    role: non_circular_clinical_ln_cohort
+    accession: GSE200306
+    source_urls:
+      geo: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200306
+    summary: "Serial kidney biopsies from 58 proliferative Lupus Nephritis patients and 19 controls (Glomeruli: 460 genes; Tubulointerstitium: 444 genes; Active LN, NR2_vs_Normal, CR2_vs_CR1)."
+
+  gse294965:
+    name: LN_Spatial_Xenium_Atlas
+    role: non_circular_spatial_ln_cohort
+    accession: GSE294965
+    source_urls:
+      geo: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294965
+    summary: "3,218,210 Xenium spatial kidney cells across 153 biopsies (44 SLE, 7 Control, 88 ANCA, 14 GBM; 63 unique patients; 403 overlapping genes) for Myeloid and B/Plasma whole-kidney and glomerular/periglomerular niches."

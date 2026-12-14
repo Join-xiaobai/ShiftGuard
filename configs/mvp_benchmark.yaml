@@ -1,0 +1,69 @@
+# ShiftGuard frozen benchmark & statistical audit configuration
+
+project:
+  name: ShiftGuard
+  seeds: [42, 123, 2026]
+  protocol: pure_zero_shot_inductive
+
+splits:
+  op3:
+    - name: drug_scaffold_split
+      type: bemis_murcko_scaffold
+    - name: unseen_cell_context
+      type: holdout_cell_types
+      holdout_targets: ["Myeloid cells", "B cells"]
+    - name: double_ood
+      type: simultaneous_unseen_scaffold_and_cell_context
+  sciplex3:
+    - name: drug_scaffold_split
+      type: bemis_murcko_scaffold
+    - name: unseen_cell_context
+      type: holdout_cell_line
+      holdout_targets: ["K562"]
+    - name: double_ood
+      type: simultaneous_unseen_scaffold_and_cell_line
+
+core_baselines:
+  - Deep Ensemble
+  - MAP-KG
+  - Zo-1 (Retrieval + Cross-Fit Reliability Head)
+  - Zo-1-on-DE
+  - PertDiff-20
+  - CMonge
+  - Bootstrap-Ridge
+  - Mean
+  - PredNorm
+  - kNN-joint
+
+ablations:
+  - no_shift_gate
+  - no_cf_fusion
+  - no_shift_cal
+
+official_sota_repositories:
+  - name: STATE
+    repo: ArcInstitute/state
+    commit: 2ba0a452a
+  - name: chemCPA
+    repo: theislab/chemCPA
+    commit: 26165b17
+  - name: PertDiff
+    repo: Panda-myj/PertDiff
+    commit: d71a420ad
+  - name: CMonge
+    repo: AI4SCR/conditional-monge-gap
+    commit: 193fc3dd1
+  - name: CellFlow
+    repo: theislab/CellFlow
+    commit: 78b314180
+  - name: MAP
+    repo: MAGIC-AI4Med/MAP
+    commit: 829ac4dc4
+
+statistical_audit:
+  unified_primary_metrics: [RMSE, AURC, R@70%, IS90, CRPS]
+  bootstrap_resamples: 25000
+  deduplication: seed_averaged_per_unique_condition
+  resampling_levels: [deduplicated_condition, compound_cluster]
+  exact_tests: [paired_wilcoxon_pointwise]
+  multiplicity_control: [global_bh_fdr, per_metric_family_holm, global_holm_bonferroni]

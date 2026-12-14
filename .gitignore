@@ -1,0 +1,46 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large datasets, model checkpoints & local prediction caches (not tracked in Git)
+data/
+raw_data/
+processed/
+checkpoints/
+results/
+logs/
+*.h5ad
+*.h5
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.tar.gz
+*.zip
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
